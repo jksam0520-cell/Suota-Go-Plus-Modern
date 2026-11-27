@@ -1,0 +1,28 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Restore NuGet packages
+        run: nuget restore suota_pgp/suota_pgp.sln
+
+      - name: Build Android project
+        run: msbuild suota_pgp/suota_pgp.Android/suota_pgp.Android.csproj /p:Configuration=Release /t:SignAndroidPackage
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: suota-pgp-apk
+          path: "**/*.apk"
